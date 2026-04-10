@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lab 7 AWS Demo</title>
+    <style>
+      :root {
+        --bg: #f7f7f4;
+        --card: #ffffff;
+        --text: #222222;
+        --muted: #666666;
+        --accent: #1f6feb;
+      }
+
+      body {
+        margin: 0;
+        font-family: Segoe UI, Tahoma, sans-serif;
+        background: linear-gradient(135deg, #f7f7f4, #e8f0ff);
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      .wrap {
+        max-width: 760px;
+        margin: 40px auto;
+        padding: 0 16px;
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 22px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+      }
+
+      h1 {
+        margin-top: 0;
+      }
+
+      p {
+        color: var(--muted);
+      }
+
+      button {
+        background: var(--accent);
+        color: #fff;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        cursor: pointer;
+      }
+
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+
+      pre {
+        white-space: pre-wrap;
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 10px;
+        padding: 12px;
+        min-height: 80px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <h1>AWS Lab 7 Demo</h1>
+        <p>Перевірка EC2 + RDS + S3 у єдиному застосунку.</p>
+
+        <div class="row">
+          <button id="healthBtn">Перевірити /health</button>
+          <button id="dbBtn">Перевірити /db-test</button>
+        </div>
+
+        <form id="uploadForm">
+          <input type="file" name="file" required />
+          <button type="submit">Завантажити в S3</button>
+        </form>
+
+        <h3>Результат</h3>
+        <pre id="out">Очікую на команду...</pre>
+      </div>
+    </div>
+
+    <script>
+      const out = document.getElementById("out");
+
+      function show(data) {
+        out.textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+      }
+
+      document.getElementById("healthBtn").addEventListener("click", async () => {
+        try {
+          const response = await fetch("/health");
+          show(await response.json());
+        } catch (e) {
+          show(e.message);
+        }
+      });
+
+      document.getElementById("dbBtn").addEventListener("click", async () => {
+        try {
+          const response = await fetch("/db-test");
+          show(await response.json());
+        } catch (e) {
+          show(e.message);
+        }
+      });
+
+      document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const data = new FormData(form);
+
+        try {
+          const response = await fetch("/upload", {
+            method: "POST",
+            body: data
+          });
+          show(await response.json());
+        } catch (err) {
+          show(err.message);
+        }
+      });
+    </script>
+  </body>
+</html>
